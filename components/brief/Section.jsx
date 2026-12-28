@@ -1,14 +1,11 @@
 import { Children } from "react";
 
-export default function Section({ title, empty, children }) {
+export default function Section({ id, title, hint, empty, children }) {
   return (
-    <section>
-      <h2 className="mb-2 text-2xl">{title}</h2>
-      {Children.count(children) === 0 ? (
-        <p className="text-muted">{empty}</p>
-      ) : (
-        <ul className="divide-y divide-line border border-line bg-white">{children}</ul>
-      )}
+    <section id={id}>
+      <h2 className="t-heading-l">{title}</h2>
+      {hint && <p className="mt-1 text-muted">{hint}</p>}
+      {empty && Children.toArray(children).length === 0 ? <p className="mt-4 text-muted">{empty}</p> : <ul className="mt-2">{children}</ul>}
     </section>
   );
 }

@@ -1,24 +1,31 @@
 import { useId } from "react";
 
-export const inputClass = "w-full border border-line bg-white px-3 py-2.5 text-base text-ink aria-invalid:border-red-700";
+const LIGHT = "border-line bg-white text-ink focus:border-ink aria-invalid:border-red-700";
+const DARK = "border-panel-line bg-panel text-on-black focus:border-gold aria-invalid:border-red-400";
 
-export default function Field({ label, as: As = "input", hint, error, className = "", ...props }) {
+export const inputClass = `t-body-m min-h-13 w-full rounded-box border px-4 py-3 ${LIGHT}`;
+
+export default function Field({ label, as: As = "input", dark, hint, error, className = "", ...props }) {
   const id = useId();
   const note = error || hint;
   return (
-    <div>
-      <label htmlFor={id} className="mb-1 block font-semibold">
+    <div className="min-w-0">
+      <label htmlFor={id} className="t-label-m mb-2 block">
         {label}
       </label>
       <As
         id={id}
-        className={`${inputClass} min-h-11 ${className}`}
+        className={`t-body-m min-h-13 w-full rounded-box border px-4 py-3 ${dark ? DARK : LIGHT} ${className}`}
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? `${id}-note` : undefined}
         {...props}
       />
       {note && (
-        <p id={`${id}-note`} role={error ? "alert" : undefined} className={`mt-1 text-sm ${error ? "text-red-700" : "text-muted"}`}>
+        <p
+          id={`${id}-note`}
+          role={error ? "alert" : undefined}
+          className={`t-body-s mt-2 ${error ? (dark ? "text-red-300" : "text-red-700") : dark ? "text-on-black-muted" : "text-muted"}`}
+        >
           {note}
         </p>
       )}

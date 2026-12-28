@@ -5,10 +5,10 @@ import { statusLine } from "@/lib/details";
 import { buildEmail } from "@/lib/message";
 import { updateBrief } from "@/lib/store";
 import BriefGate from "../BriefGate";
+import MobileBar, { PhoneHidden } from "../ui/MobileBar";
 import Button from "../ui/Button";
 import CopyButton from "../ui/CopyButton";
 import { TwelveMarks } from "../ui/Mark";
-import MobileBar from "../ui/MobileBar";
 import AnswerDialog from "./AnswerDialog";
 import Checklist from "./Checklist";
 import ClientMessage from "./ClientMessage";
@@ -17,6 +17,7 @@ import EditableText from "./EditableText";
 import Estimate from "./Estimate";
 import ItemRow from "./ItemRow";
 import Section from "./Section";
+import SectionNav from "./SectionNav";
 
 export default function BriefPage() {
   return <BriefGate>{(brief) => <Brief brief={brief} />}</BriefGate>;
@@ -28,82 +29,98 @@ function Brief({ brief }) {
   const update = (change) => updateBrief(brief.id, change);
   const { items } = brief;
 
-  const rows = (list) =>
+  const rows = (list, asQuestion) =>
     list.map((item) => (
       <ItemRow
         key={item.id}
         item={item}
+        asQuestion={asQuestion}
         lit={lit === item.id}
         onQuote={() => setLit(item.id)}
         onAnswer={() => setAnswering(item)}
-        onTitle={(title) =>
-          update((b) => ({ items: b.items.map((i) => (i.id === item.id ? { ...i, title, edited: true } : i)) }))
-        }
+        onEdit={(patch) => update((b) => ({ items: b.items.map((i) => (i.id === item.id ? { ...i, ...patch } : i)) }))}
       />
     ));
-  const confirmed = items.filter((i) => i.state === "confirmed");
+  const time = items.filter((i) => i.key === "deadline" && i.state === "confirmed");
+  // An unclear feature is in two lists: it is a feature, and it needs a question.
+  const main = items.filter((i) => i.key !== "deadline" && (i.state === "confirmed" || (i.key === "features" && i.state === "unclear")));
+  const missing = items.filter((i) => i.state === "missing");
+  const unclear = items.filter((i) => i.state === "unclear");
   const unused = unusedParts(brief.parts, items);
-  const actions = (
-    <>
-      <Button href={`/brief/${brief.id}/send`}>Write to client</Button>
-      <CopyButton look="outline" text={buildEmail(brief).body}>
-        Copy brief
-      </CopyButton>
-    </>
-  );
 
   return (
     <>
-      <div className="mb-8 space-y-4">
-        <EditableText label="name of the brief" value={brief.title} onSave={(title) => update(() => ({ title }))}>
-          <h1 className="text-4xl">{brief.title}</h1>
-        </EditableText>
-        <TwelveMarks items={items} />
-        <p role="status" className="text-lg font-semibold">
-          {statusLine(items)}
-        </p>
-        <div className="hidden flex-wrap gap-3 sm:flex">
-          {actions}
-          <Button look="outline" href={`/brief/${brief.id}/print`}>
-            Save PDF
-          </Button>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-6 sm:mb-10">
+        <div className="min-w-0 space-y-3">
+          <EditableText label="name of the brief" value={brief.title} onSave={(title) => update(() => ({ title }))}>
+            <h1 className="t-display-l">{brief.title}</h1>
+          </EditableText>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <TwelveMarks items={items} />
+            <p role="status" className="t-body-m-strong">
+              {statusLine(items)}
+            </p>
+          </div>
         </div>
+        <MobileBar>
+          <CopyButton text={buildEmail(brief).body} className="max-sm:order-1 max-sm:gap-0">
+            <PhoneHidden>Copy brief</PhoneHidden>
+          </CopyButton>
+          <Button look="outline" icon="file-down" href={`/brief/${brief.id}/print`} className="max-sm:order-2 max-sm:gap-0">
+            <PhoneHidden>Save PDF</PhoneHidden>
+          </Button>
+          <Button icon="mail" href={`/brief/${brief.id}/send`} className="max-sm:flex-1">
+            Write to client
+          </Button>
+        </MobileBar>
       </div>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <ClientMessage text={brief.messages[0].text} items={items} lit={lit} />
-        <div className="min-w-0 space-y-8 lg:order-first">
-          <Section title="Main features" empty="Nothing is confirmed yet.">
-            {rows(confirmed.filter((i) => i.key !== "deadline"))}
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14 xl:grid-cols-[13.5rem_minmax(0,1fr)_21rem]">
+        <SectionNav
+          sections={[
+            ["main", "Main features", main.length],
+            ["time", "Time", time.length],
+            ["missing", "Missing details", missing.length],
+            ["incomplete", "Incomplete requests", unclear.length],
+            ["custom", "Custom request", brief.customQuestions.length],
+            ["deliverables", "Deliverables", brief.deliverables.length],
+          ]}
+        />
+        <div className="lg:order-1">
+          <ClientMessage text={brief.messages[0].text} items={items} lit={lit} />
+        </div>
+        <div className="min-w-0 space-y-14">
+          <Section id="main" title="Main features needed" empty="Nothing is confirmed yet.">
+            {rows(main)}
           </Section>
-          <Section title="Time" empty="No confirmed date yet.">
-            {rows(confirmed.filter((i) => i.key === "deadline"))}
+          <Section id="time" title="Time">
+            {rows(time)}
+            <Estimate days={brief.estimateDays} update={update} />
           </Section>
-          <Section title="Missing details" empty="Nothing is missing.">
-            {rows(items.filter((i) => i.state === "missing"))}
+          <Section id="missing" title="Missing details" hint="The client did not say these. We leave them empty." empty="Nothing is missing.">
+            {rows(missing, true)}
           </Section>
-          <Section title="Incomplete requests" empty="Nothing is unclear.">
-            {rows(items.filter((i) => i.state === "unclear"))}
+          <Section
+            id="incomplete"
+            title="Incomplete requests"
+            hint="The client said something, but it can mean more than one thing."
+            empty="Nothing is unclear."
+          >
+            {rows(unclear, true)}
           </Section>
           <CustomQuestions questions={brief.customQuestions} update={update} />
           <Checklist brief={brief} update={update} />
-          <Estimate days={brief.estimateDays} update={update} />
           {unused.length > 0 && (
-            <Section title="Not used">
+            <Section title="Not used" hint="These sentences are not in the brief.">
               {unused.map((p) => (
-                <li key={p.id} className="p-4 text-muted">
-                  {p.text}
+                <li key={p.id} className="border-b border-line py-4 text-muted">
+                  “{p.text}”
                 </li>
               ))}
             </Section>
           )}
         </div>
       </div>
-
-      <MobileBar>{actions}</MobileBar>
-      <Button look="quiet" className="mt-2 sm:hidden" href={`/brief/${brief.id}/print`}>
-        Save PDF
-      </Button>
       {answering && <AnswerDialog item={answering} update={update} onClose={() => setAnswering(null)} />}
     </>
   );

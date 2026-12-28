@@ -1,53 +1,57 @@
 import { detailOf } from "@/lib/details";
 import Button from "../ui/Button";
 import Mark from "../ui/Mark";
-import Tag from "../ui/Tag";
+import Tag, { PriorityTag } from "../ui/Tag";
 import EditableText from "./EditableText";
 
-export default function ItemRow({ item, lit, onQuote, onAnswer, onTitle }) {
+// `asQuestion` shows what to ask the client. Without it the row shows what the client wants.
+export default function ItemRow({ item, asQuestion, lit, onQuote, onAnswer, onEdit }) {
   const { label, must } = detailOf(item.key);
   const open = item.state !== "confirmed";
+  const field = asQuestion ? "question" : "title";
   return (
-    <li className="flex gap-3 p-4">
-      <span className="flex h-11 items-center">
-        <Mark state={item.state} />
-      </span>
-      <div className="min-w-0 flex-1 space-y-2">
-        <EditableText label={label} value={item.title} onSave={onTitle}>
-          <h3 className="text-lg">{item.title}</h3>
-        </EditableText>
-        {item.answer ? (
-          <p>
-            {item.answer.text}
-            <span className="block text-sm text-muted">
-              Added by you{item.answer.where && `. The client said it here: ${item.answer.where}`}
-            </span>
-          </p>
-        ) : (
-          item.quote && (
+    <li className="flex gap-4 border-b border-line py-5">
+      <Mark state={item.state} className="mt-1 h-[18px] w-[15px]" />
+      <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-4 gap-y-3 sm:flex-nowrap">
+        <div className="min-w-0 basis-full sm:basis-auto sm:grow">
+          <EditableText label={label} value={item[field]} onSave={(text) => onEdit({ [field]: text, edited: true })}>
+            <h3 className="t-body-m-strong">
+              {!asQuestion && `${label}: `}
+              {item.answer ? item.answer.text : item[field]}
+            </h3>
+          </EditableText>
+          {item.answer ? (
+            <p className="t-body-s text-muted">Added by you{item.answer.where && `. The client said it here: ${item.answer.where}`}</p>
+          ) : item.quote ? (
             <button
               type="button"
               onClick={onQuote}
               aria-pressed={lit}
               aria-label={`Show in the message: ${item.quote.text}`}
-              className="min-h-11 border-l-4 border-gold bg-softgold px-3 py-2 text-left text-deepgold hover:underline"
+              className="t-body-s min-h-11 text-left text-deepgold underline-offset-4 hover:underline aria-pressed:underline"
             >
               “{item.quote.text}”
             </button>
-          )
-        )}
-        {item.state === "unclear" && <p>{item.reason}</p>}
-        {open && <p className="text-muted">Ask: {item.question}</p>}
-        <div className="flex flex-wrap items-center gap-2">
-          {item.title !== label && <Tag>{label}</Tag>}
-          {open && <Tag gold={must}>{must ? "Must ask" : "Good to know"}</Tag>}
-          {item.edited && <Tag>Edited by you</Tag>}
-          {(open || item.answer) && (
-            <Button look="quiet" onClick={onAnswer} aria-label={`${open ? "Add" : "Change"} answer: ${label}`}>
-              {open ? "Add answer" : "Change answer"}
-            </Button>
+          ) : (
+            <p className="t-body-s text-muted">{label}</p>
+          )}
+          {item.state === "unclear" && <p className="t-body-s">{item.reason}</p>}
+          {item.edited && !item.answer && (
+            <p className="mt-2">
+              <Tag look="soft">Edited by you</Tag>
+            </p>
           )}
         </div>
+        {asQuestion && (
+          <span className="shrink-0 sm:mt-1">
+            <PriorityTag must={must} />
+          </span>
+        )}
+        {(open || item.answer) && (
+          <Button look="outline" small onClick={onAnswer} aria-label={`${open ? "Add" : "Change"} answer: ${label}`}>
+            {open ? "Add answer" : "Change answer"}
+          </Button>
+        )}
       </div>
     </li>
   );

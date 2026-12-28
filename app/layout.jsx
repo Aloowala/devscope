@@ -13,9 +13,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${urbanist.variable} ${figtree.variable} antialiased`}>
-      <body className="min-h-dvh">
+      <body className="t-body-m flex min-h-dvh flex-col">
         <Header />
-        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12 print:p-0">{children}</main>
+        <main className="flex flex-1 flex-col">{children}</main>
       </body>
     </html>
   );

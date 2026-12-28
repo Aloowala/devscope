@@ -1,17 +1,15 @@
 "use client";
 import { useState } from "react";
-import Button from "../ui/Button";
+import Button, { IconButton } from "../ui/Button";
 import { inputClass } from "../ui/Field";
 
 export default function EditableText({ label, value, onSave, children }) {
   const [draft, setDraft] = useState(null);
   if (draft === null) {
     return (
-      <div className="flex flex-wrap items-center gap-x-2">
-        {children}
-        <Button look="quiet" className="text-sm print:hidden" aria-label={`Edit ${label}: ${value}`} onClick={() => setDraft(value)}>
-          Edit
-        </Button>
+      <div className="flex min-w-0 items-start gap-1">
+        <div className="min-w-0">{children}</div>
+        <IconButton icon="pencil" label={`Edit ${label}: ${value}`} className="-my-2" onClick={() => setDraft(value)} />
       </div>
     );
   }
@@ -26,14 +24,14 @@ export default function EditableText({ label, value, onSave, children }) {
       <input
         autoFocus
         aria-label={`Edit ${label}`}
-        className={`${inputClass} min-h-11 flex-1 basis-52`}
+        className={`${inputClass} min-w-0 flex-1 basis-52`}
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
       />
-      <Button type="submit" look="outline">
+      <Button type="submit" small>
         Save
       </Button>
-      <Button look="quiet" onClick={() => setDraft(null)}>
+      <Button look="quiet" small onClick={() => setDraft(null)}>
         Cancel
       </Button>
     </form>

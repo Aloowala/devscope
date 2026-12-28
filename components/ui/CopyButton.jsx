@@ -14,7 +14,7 @@ export default function CopyButton({ text, children, ...props }) {
     setTimeout(() => setSaid(null), 2000);
   };
   return (
-    <Button onClick={copy} {...props}>
+    <Button look="outline" icon={said === "Copied" ? "check" : "copy"} onClick={copy} {...props}>
       <span aria-live="polite">{said ?? children}</span>
     </Button>
   );

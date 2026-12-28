@@ -4,14 +4,17 @@ import { useRef, useState } from "react";
 import { lengthError, MAX_CHARS, READ_ERROR } from "@/lib/limits";
 import { BAKERY } from "@/lib/sample";
 import { splitMessage } from "@/lib/split";
-import { createBrief } from "@/lib/store";
+import { createBrief, takeDraft } from "@/lib/store";
 import ReadingScreen from "./ReadingScreen";
 import Button from "./ui/Button";
 import Field from "./ui/Field";
+import Icon from "./ui/Icon";
+import Mark from "./ui/Mark";
+import Page from "./ui/Page";
 
-export default function PasteBox() {
+export default function PasteBox({ children }) {
   const router = useRouter();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(takeDraft);
   const [error, setError] = useState(null);
   const [reading, setReading] = useState(null); // { parts, done }
   const request = useRef(null);
@@ -50,41 +53,64 @@ export default function PasteBox() {
     setReading(null);
   };
 
-  if (reading) return <ReadingScreen {...reading} onCancel={cancel} />;
+  if (reading) return <ReadingScreen text={text} {...reading} onCancel={cancel} />;
 
   return (
-    <form onSubmit={submit} className="max-w-3xl">
-      <h1 className="text-4xl leading-tight sm:text-5xl">Know what your client really asked for.</h1>
-      <p className="mt-4 mb-8 text-lg text-muted">
-        Paste their message. See what is confirmed, what is unclear and what is missing, then ask them in one go.
-      </p>
-      <Field
-        as="textarea"
-        label="Your client’s message"
-        rows={9}
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          setError(null);
-        }}
-        error={error}
-        hint="The text goes to an AI service to be read. We keep no copy on our server."
-      />
-      <p className={`mt-1 text-sm ${text.length > MAX_CHARS ? "text-red-700" : "text-muted"}`}>
-        {text.length.toLocaleString("en")} of 5,000 characters
-      </p>
-      <div className="mt-4 flex flex-wrap items-center gap-4">
-        <Button type="submit">Create brief</Button>
-        <Button
-          look="quiet"
-          onClick={() => {
-            setText(BAKERY);
-            setError(null);
-          }}
+    <>
+      <Page className="grid items-center pt-8 sm:py-18 lg:grid-cols-[1fr_1.25fr] lg:gap-12">
+        <div className="pb-8">
+          <h1 className="t-display-xl"><span className="block">Paste the message.</span> Send the right questions.</h1>
+          <p className="t-body-l mt-6 text-muted">
+            BriefReady reads your client’s message and shows what they said, what is unclear and what they forgot. Then it writes the email
+            back.
+          </p>
+          <p className="mt-6 flex flex-wrap items-center gap-x-2.5">
+            <Mark state="confirmed" label="" />
+            <strong className="t-body-m-strong">No quote, no Confirmed.</strong>
+            <span className="text-muted">We never guess a detail.</span>
+          </p>
+        </div>
+        <form
+          onSubmit={submit}
+          className="bg-black py-8 text-on-black max-lg:-mx-6 max-lg:px-6 max-lg:sm:-mx-16 max-lg:sm:px-16 lg:-mr-(--bleed) lg:rounded-l-box lg:py-11 lg:pr-(--bleed) lg:pl-11"
         >
-          Use a sample
-        </Button>
-      </div>
-    </form>
+          <Field
+            as="textarea"
+            dark
+            label={<span className="t-heading-m">Your client’s message</span>}
+            rows={11}
+            className="sm:p-6 sm:text-[19px] sm:leading-[30px]"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setError(null);
+            }}
+            error={error}
+          />
+          <div className="mt-6 flex flex-wrap items-center gap-3 max-sm:flex-col max-sm:items-stretch">
+            <Button type="submit" look="gold">
+              Create brief
+            </Button>
+            <Button
+              look="dark"
+              onClick={() => {
+                setText(BAKERY);
+                setError(null);
+              }}
+            >
+              Use a sample
+            </Button>
+            <p className={`t-body-s sm:ml-auto ${text.length > MAX_CHARS ? "text-red-300" : "text-on-black-muted"}`}>
+              {text.length.toLocaleString("en")} of 5,000 characters
+            </p>
+          </div>
+          <p className="t-body-s mt-6 flex gap-2.5 text-on-black-muted">
+            <Icon name="info" />
+            The text goes to an AI service to be read. We keep no copy on our server.
+          </p>
+        </form>
+      </Page>
+      {children}
+    </>
   );
 }

@@ -10,6 +10,7 @@
     "test": "node scripts/test.mjs"
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.112",
     "ai": "^7.1.21",
     "next": "16.5.3",
     "react": "19.3.1",

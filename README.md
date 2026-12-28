@@ -8,20 +8,22 @@ No quote, no Confirmed. The AI only reads. Code in `lib/checks.js` then checks t
 
 ## Run it
 
-Needs Node 22 or newer and a [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) key.
+Needs Node 22 or newer and an [xKiro](https://docs.xkiro.com) key.
 
 ```bash
 npm install
-cp .env.example .env.local   # then put your key in AI_GATEWAY_API_KEY
+cp .env.example .env.local   # then put your key in XKIRO_API_KEY
 npm run dev
 npm test
 ```
 
-On Vercel, add the same `AI_GATEWAY_API_KEY` in the project settings.
+On Vercel, add the same `XKIRO_API_KEY` in the project settings. Never write a key in this file.
+
+The AI model is `qwen/qwen3.8-max:free`. Set `AI_MODEL` to use another one. Without an xKiro key the site uses [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) with `AI_GATEWAY_API_KEY`.
 
 ## Where your data is
 
-Briefs are saved only in your browser. There is no database. The message goes to an AI service once to be read, and our server keeps no copy and does not log it.
+Briefs are saved only in your browser. There is no database. The message goes to an AI service (xKiro, which passes it to the company that runs the model) to be read. Our server keeps no copy and does not log it.
 
 ## Not included yet
 

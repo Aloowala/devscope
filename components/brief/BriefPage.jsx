@@ -3,7 +3,7 @@ import { useState } from "react";
 import { unusedParts } from "@/lib/checks";
 import { statusLine } from "@/lib/details";
 import { buildEmail } from "@/lib/message";
-import { updateBrief } from "@/lib/store";
+import { setDraft, updateBrief } from "@/lib/store";
 import BriefGate from "../BriefGate";
 import MobileBar, { PhoneHidden } from "../ui/MobileBar";
 import Button from "../ui/Button";
@@ -74,6 +74,18 @@ function Brief({ brief }) {
           </Button>
         </MobileBar>
       </div>
+
+      {brief.basic && (
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-box bg-paper p-6">
+          <p className="max-w-2xl">
+            <strong className="t-body-m-strong">Basic reading.</strong> The AI was busy, so we only looked for known words. Nothing is confirmed
+            yet.
+          </p>
+          <Button look="outline" small href="/" onClick={() => setDraft(brief.messages[0].text)}>
+            Try the AI again
+          </Button>
+        </div>
+      )}
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14 xl:grid-cols-[13.5rem_minmax(0,1fr)_21rem]">
         <SectionNav

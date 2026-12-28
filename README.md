@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# BriefReady
 
-## Getting Started
+Paste a client's message about a website. BriefReady shows what is confirmed, what is unclear and what is missing, and writes the questions to send back. No sign-in. Nothing is sent until you press send in your own email or WhatsApp.
 
-First, run the development server:
+## The No-Guess Rule
+
+No quote, no Confirmed. The AI only reads. Code in `lib/checks.js` then checks that every quote is really in the message, that no date, number or name was added, and that the sentence does not say "not". Code, not the AI, decides what is missing. The one exception is an answer you type yourself, which is marked "Added by you".
+
+## Run it
+
+Needs Node 22 or newer and a [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) key.
 
 ```bash
+npm install
+cp .env.example .env.local   # then put your key in AI_GATEWAY_API_KEY
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+On Vercel, add the same `AI_GATEWAY_API_KEY` in the project settings.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Where your data is
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Briefs are saved only in your browser. There is no database. The message goes to an AI service once to be read, and our server keeps no copy and does not log it.
 
-## Learn More
+## Not included yet
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Sending straight from Gmail (plan, Step 11)
+- Contradiction Finder, Reply Update and Global Client Translator (plan, Round 3)

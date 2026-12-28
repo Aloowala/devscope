@@ -31,7 +31,7 @@ export default function Home() {
                 <p className="mt-3 mb-4 text-muted">{meaning}</p>
                 <div className="mt-auto rounded-l-box rounded-r-[28px] bg-white px-6 py-5">
                   <p className="t-body-m-strong">{title}</p>
-                  <p className={`t-body-s ${state === "missing" ? "text-muted" : "text-deepgold"}`}>{words}</p>
+                  <p className={`t-body-s ${{ confirmed: "text-ok", unclear: "text-deepgold", missing: "text-lost" }[state]}`}>{words}</p>
                 </div>
               </div>
             ))}

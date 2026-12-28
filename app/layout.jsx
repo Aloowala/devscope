@@ -12,7 +12,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${urbanist.variable} ${figtree.variable} antialiased`}>
+    // Browser extensions add their own attributes to <html> before React starts. That is not our mismatch.
+    <html lang="en" className={`${urbanist.variable} ${figtree.variable} antialiased`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="t-body-m flex min-h-dvh flex-col">
         <Header />
         <main className="flex flex-1 flex-col">{children}</main>

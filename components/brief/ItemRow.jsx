@@ -28,7 +28,7 @@ export default function ItemRow({ item, asQuestion, lit, onQuote, onAnswer, onEd
               onClick={onQuote}
               aria-pressed={lit}
               aria-label={`Show in the message: ${item.quote.text}`}
-              className="t-body-s min-h-11 text-left text-deepgold underline-offset-4 hover:underline aria-pressed:underline"
+              className={`t-body-s min-h-11 text-left ${open ? "text-deepgold" : "text-ok"} underline-offset-4 hover:underline aria-pressed:underline`}
             >
               “{item.quote.text}”
             </button>

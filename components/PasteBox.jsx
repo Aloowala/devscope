@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { lengthError, MAX_CHARS, READ_ERROR } from "@/lib/limits";
 import { BAKERY } from "@/lib/sample";
 import { splitMessage } from "@/lib/split";
@@ -16,8 +16,10 @@ export default function PasteBox({ children }) {
   const router = useRouter();
   const [text, setText] = useState(takeDraft);
   const [error, setError] = useState(null);
-  const [reading, setReading] = useState(null); // { parts, done }
+  const [reading, setReading] = useState(null); // { parts }, then also { id, items }
   const request = useRef(null);
+
+  const finish = useCallback(() => router.push(`/brief/${reading.id}`), [router, reading]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -27,7 +29,7 @@ export default function PasteBox({ children }) {
 
     const controller = new AbortController();
     request.current = controller;
-    setReading({ parts: splitMessage(text), done: false });
+    setReading({ parts: splitMessage(text) });
     try {
       const res = await fetch("/api/analyze", {
         method: "POST",
@@ -38,9 +40,7 @@ export default function PasteBox({ children }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       const id = createBrief(text, data);
-      setReading({ parts: data.parts, done: true });
-      // Long enough to see where each part went.
-      setTimeout(() => router.push(`/brief/${id}`), 1200);
+      setReading({ parts: data.parts, items: data.items, id });
     } catch {
       if (controller.signal.aborted) return;
       setReading(null);
@@ -53,7 +53,7 @@ export default function PasteBox({ children }) {
     setReading(null);
   };
 
-  if (reading) return <ReadingScreen text={text} {...reading} onCancel={cancel} />;
+  if (reading) return <ReadingScreen text={text} parts={reading.parts} items={reading.items} onCancel={cancel} onFinished={finish} />;
 
   return (
     <>

@@ -47,15 +47,16 @@ export default function ClientMessage({ text, items, lit }) {
       <div className={`max-lg:pb-7 lg:mt-5 ${open ? "" : "max-lg:hidden"}`}>
         <p className="whitespace-pre-wrap">
           {all.map((p) => {
-            const isLit = p.items.some((i) => i.id === lit);
+            const litItem = p.items.find((i) => i.id === lit);
             const proof = p.items.some((i) => i.state === "confirmed" && !i.answer);
             const unclear = p.items.some((i) => i.state === "unclear");
-            const look = isLit ? "bg-gold text-black" : proof ? "text-gold" : "";
+            const litLook = litItem?.state === "confirmed" ? "bg-ok text-black" : "bg-partial text-black";
+            const look = litItem ? litLook : proof ? "text-ok" : unclear ? "text-partial" : "";
             return (
               <span
                 key={p.start}
                 ref={p === first ? litRef : undefined}
-                data-lit={isLit || undefined}
+                data-lit={Boolean(litItem) || undefined}
                 className={`${look} ${unclear ? "underline underline-offset-4" : ""}`}
               >
                 {p.text}
@@ -65,10 +66,10 @@ export default function ClientMessage({ text, items, lit }) {
         </p>
         <ul className="t-body-s mt-5 mb-6 space-y-3 text-on-black-muted">
           <li className="flex items-center gap-3">
-            <Mark state="confirmed" className="h-[18px] w-[15px] text-on-black" /> Gold words are used as proof
+            <Mark state="confirmed" /> Green words are clear and used as proof
           </li>
           <li className="flex items-center gap-3">
-            <Mark state="unclear" className="h-[18px] w-[15px] text-on-black" /> Underlined words are not clear
+            <Mark state="unclear" /> Gold underlined words are only partly clear
           </li>
         </ul>
         <Button

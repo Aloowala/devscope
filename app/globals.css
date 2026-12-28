@@ -16,6 +16,10 @@
   --color-gold: #C8A766;
   --color-deepgold: #73561A;
   --color-softgold: #F3EBDA;
+  /* States: confirmed, unclear, missing. `.bg-black` below has the lighter ones. */
+  --color-ok: #1A7A43;
+  --color-partial: #946B0C;
+  --color-lost: #C4352B;
 
   /* Fonts. Set these two variables with next/font/google in app/layout.jsx */
   --font-head: var(--font-urbanist), "Urbanist", sans-serif;
@@ -51,6 +55,11 @@
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
+  .bg-black {
+    --color-ok: #5FD08F;
+    --color-partial: #E3B95B;
+    --color-lost: #FF8076;
+  }
   .bg-black :focus-visible {
     outline-color: var(--color-gold);
   }
@@ -81,6 +90,9 @@
 
   .pop[open] {
     animation: pop 250ms var(--ease-out-strong);
+  }
+  .reveal {
+    animation: pop 400ms var(--ease-out-strong) backwards;
   }
 }
 

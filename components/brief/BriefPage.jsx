@@ -5,10 +5,9 @@ import { statusLine } from "@/lib/details";
 import { buildEmail } from "@/lib/message";
 import { setDraft, updateBrief } from "@/lib/store";
 import BriefGate from "../BriefGate";
-import MobileBar, { PhoneHidden } from "../ui/MobileBar";
 import Button from "../ui/Button";
 import CopyButton from "../ui/CopyButton";
-import { TwelveMarks } from "../ui/Mark";
+import ViewSwitch from "../ui/ViewSwitch";
 import AnswerDialog from "./AnswerDialog";
 import Checklist from "./Checklist";
 import ClientMessage from "./ClientMessage";
@@ -29,12 +28,11 @@ function Brief({ brief }) {
   const update = (change) => updateBrief(brief.id, change);
   const { items } = brief;
 
-  const rows = (list, asQuestion) =>
+  const rows = (list) =>
     list.map((item) => (
       <ItemRow
         key={item.id}
         item={item}
-        asQuestion={asQuestion}
         lit={lit === item.id}
         onQuote={() => setLit(item.id)}
         onAnswer={() => setAnswering(item)}
@@ -42,67 +40,60 @@ function Brief({ brief }) {
       />
     ));
   const time = items.filter((i) => i.key === "deadline" && i.state === "confirmed");
-  // An unclear feature is in two lists: it is a feature, and it needs a question.
-  const main = items.filter((i) => i.key !== "deadline" && (i.state === "confirmed" || (i.key === "features" && i.state === "unclear")));
+  const main = items.filter((i) => i.key !== "deadline" && i.state === "confirmed");
   const missing = items.filter((i) => i.state === "missing");
   const unclear = items.filter((i) => i.state === "unclear");
+  const status = statusLine(items);
   const unused = unusedParts(brief.parts, items);
 
   return (
     <>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-6 sm:mb-10">
-        <div className="min-w-0 space-y-3">
-          <EditableText label="name of the brief" value={brief.title} onSave={(title) => update(() => ({ title }))}>
+      <ViewSwitch id={brief.id} on="Scope review" />
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 sm:mb-8">
+        <div className="min-w-0">
+          <EditableText next label="name of the brief" value={brief.title} onSave={(title) => update(() => ({ title }))}>
             <h1 className="t-display-l">{brief.title}</h1>
           </EditableText>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <TwelveMarks items={items} />
-            <p role="status" className="t-body-m-strong">
-              {statusLine(items)}
-            </p>
-          </div>
+          <p role="status" className={`font-bold ${status === "Ready to start" ? "text-ok" : "text-must"}`}>
+            {status}
+          </p>
         </div>
-        <MobileBar>
-          <CopyButton text={buildEmail(brief).body} className="max-sm:order-1 max-sm:gap-0">
-            <PhoneHidden>Copy brief</PhoneHidden>
-          </CopyButton>
-          <Button look="outline" icon="file-down" href={`/brief/${brief.id}/print`} className="max-sm:order-2 max-sm:gap-0">
-            <PhoneHidden>Save PDF</PhoneHidden>
+        <div className="flex flex-wrap gap-2.5">
+          <CopyButton text={buildEmail(brief).body}>Copy brief</CopyButton>
+          <Button look="outline" href={`/brief/${brief.id}/print`}>
+            Save PDF
           </Button>
-          <Button icon="mail" href={`/brief/${brief.id}/send`} className="max-sm:flex-1">
-            Write to client
+          <Button arrow href={`/brief/${brief.id}/send`}>
+            Ask client
           </Button>
-        </MobileBar>
+        </div>
       </div>
 
       {brief.basic && (
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-box bg-paper p-6">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-2 border-check bg-check-bg p-4 sm:px-6">
           <p className="max-w-2xl">
-            <strong className="t-body-m-strong">Basic reading.</strong> The AI was busy, so we only looked for known words. Nothing is confirmed
+            <strong>Basic reading.</strong> The AI was busy, so we only looked for known words. Nothing is confirmed
             yet.
           </p>
-          <Button look="outline" small href="/" onClick={() => setDraft(brief.messages[0].text)}>
+          <Button look="outline" href="/" onClick={() => setDraft(brief.messages[0].text)}>
             Try the AI again
           </Button>
         </div>
       )}
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14 xl:grid-cols-[13.5rem_minmax(0,1fr)_21rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[14.75rem_minmax(0,1fr)_21.25rem] xl:gap-9">
         <SectionNav
           sections={[
             ["main", "Main features", main.length],
             ["time", "Time", time.length],
             ["missing", "Missing details", missing.length],
-            ["incomplete", "Incomplete requests", unclear.length],
-            ["custom", "Custom request", brief.customQuestions.length],
+            ["incomplete", "Unclear requests", unclear.length],
+            ["custom", "Your question", brief.customQuestions.length],
             ["deliverables", "Deliverables", brief.deliverables.length],
           ]}
         />
-        <div className="lg:order-1">
-          <ClientMessage text={brief.messages[0].text} items={items} lit={lit} />
-        </div>
-        <div className="min-w-0 space-y-14">
-          <Section id="main" title="Main features needed" empty="Nothing is confirmed yet.">
+        <div className="min-w-0 space-y-6 sm:space-y-8">
+          <Section id="main" title="Main features" empty="Nothing is confirmed yet.">
             {rows(main)}
           </Section>
           <Section id="time" title="Time">
@@ -110,28 +101,29 @@ function Brief({ brief }) {
             <Estimate days={brief.estimateDays} update={update} />
           </Section>
           <Section id="missing" title="Missing details" hint="The client did not say these. We leave them empty." empty="Nothing is missing.">
-            {rows(missing, true)}
+            {rows(missing)}
           </Section>
           <Section
             id="incomplete"
-            title="Incomplete requests"
+            title="Unclear requests"
             hint="The client said something, but it can mean more than one thing."
             empty="Nothing is unclear."
           >
-            {rows(unclear, true)}
+            {rows(unclear)}
           </Section>
           <CustomQuestions questions={brief.customQuestions} update={update} />
           <Checklist brief={brief} update={update} />
           {unused.length > 0 && (
             <Section title="Not used" hint="These sentences are not in the brief.">
               {unused.map((p) => (
-                <li key={p.id} className="border-b border-line py-4 text-muted">
+                <li key={p.id} className="py-3.5 text-muted">
                   “{p.text}”
                 </li>
               ))}
             </Section>
           )}
         </div>
+        <ClientMessage text={brief.messages[0].text} items={items} lit={lit} />
       </div>
       {answering && <AnswerDialog item={answering} update={update} onClose={() => setAnswering(null)} />}
     </>

@@ -23,17 +23,15 @@ export default function Checklist({ brief, update }) {
       {brief.deliverables.map((d) => {
         const { status, waitsFor } = getDeliverableStatus(d, brief.items);
         return (
-          <li key={d.id} className="flex items-start gap-2 border-b border-line py-3">
+          <li key={d.id} className="flex items-center gap-1 py-3.5">
             <Checkbox label={`Done: ${d.title}`} checked={d.done} onChange={(e) => change(d.id, { done: e.target.checked })} />
-            <div className="min-w-0 flex-1 pt-2.5">
+            <div className="min-w-0 flex-1">
+              <Tag look={status === "wait" ? "check" : "ok"}>{status === "wait" ? "Must wait" : "Can start"}</Tag>
               <EditableText label="work" value={d.title} onSave={(title) => change(d.id, { title })}>
-                <span className={d.done ? "text-muted line-through" : ""}>{d.title}</span>
+                <span className={`font-bold ${d.done ? "text-muted line-through" : ""}`}>{d.title}</span>
               </EditableText>
               {waitsFor && <p className="t-body-s text-muted">Waits for: {waitsFor}</p>}
             </div>
-            <span className="pt-2">
-              <Tag look={status === "wait" ? "outline" : "soft"}>{status === "wait" ? "Must wait" : "Can start"}</Tag>
-            </span>
             <IconButton
               icon="x"
               label={`Remove ${d.title}`}
@@ -43,8 +41,8 @@ export default function Checklist({ brief, update }) {
         );
       })}
       <li className="pt-4">
-        <form onSubmit={add} className="flex gap-3">
-          <input name="title" required aria-label="Add your own work" placeholder="Add your own work" className={`${inputClass} min-w-0`} />
+        <form onSubmit={add} className="flex flex-wrap gap-2">
+          <input name="title" required aria-label="Add your own work" placeholder="Add your own work" className={`${inputClass} min-w-0 flex-1 basis-52`} />
           <Button type="submit" look="outline" icon="plus">
             Add item
           </Button>

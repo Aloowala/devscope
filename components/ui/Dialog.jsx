@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useId, useRef } from "react";
+import { IconButton } from "./Button";
 
 // Mounted only while open. The browser brings the focus trap and the Escape key.
-export default function Dialog({ title, above, onClose, children }) {
+export default function Dialog({ title, onClose, children }) {
   const ref = useRef(null);
   const id = useId();
   useEffect(() => {
@@ -15,13 +16,15 @@ export default function Dialog({ title, above, onClose, children }) {
       ref={ref}
       aria-labelledby={id}
       onCancel={onClose}
-      className="pop m-auto max-h-dvh w-full max-w-[560px] overflow-y-auto rounded-l-box rounded-r-[56px] bg-white p-11 text-ink max-sm:mb-0 max-sm:max-w-none max-sm:rounded-r-none max-sm:rounded-tr-[44px] max-sm:px-6 max-sm:pt-8 max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+      className="pop m-auto max-h-dvh w-full max-w-[560px] overflow-y-auto border-2 border-ink bg-white text-ink max-sm:mb-0 max-sm:max-w-none max-sm:border-x-0 max-sm:border-b-0"
     >
-      {above}
-      <h2 id={id} className="t-display-m mt-3 mb-3">
-        {title}
-      </h2>
-      {children}
+      <div className="flex items-start justify-between gap-4 border-b-2 border-ink py-3 pr-3 pl-5 sm:pl-6">
+        <h2 id={id} className="t-heading min-w-0 pt-1">
+          {title}
+        </h2>
+        <IconButton icon="x" label="Close" onClick={onClose} />
+      </div>
+      <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">{children}</div>
     </dialog>
   );
 }

@@ -2,14 +2,15 @@ import { useEffect, useState } from "react";
 import { DETAILS, detailState } from "@/lib/details";
 import { scramble } from "@/lib/scramble";
 import Button from "./ui/Button";
-import Mark, { NAME, TONE } from "./ui/Mark";
+import Page from "./ui/Page";
+import Tag, { toneOf } from "./ui/Tag";
 
-const STEP = { confirmed: "Done", unclear: "Working", missing: "Waiting" };
 const TICK = 50;
+const isStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // How many letters are readable so far. It hurries to the end once the answer is here.
 function useDecoded(length, done) {
-  const [count, setCount] = useState(() => (matchMedia("(prefers-reduced-motion: reduce)").matches ? length : 0));
+  const [count, setCount] = useState(() => (isStill() ? length : 0));
   const finished = count >= length;
   useEffect(() => {
     if (finished) return;
@@ -20,11 +21,50 @@ function useDecoded(length, done) {
   return count;
 }
 
+const BANDS = [
+  ["CHECKING", -95],
+  ["READING", -35],
+  ["SORTING", 30],
+  ["ASKING", 92],
+];
+
+function Globe() {
+  const [still] = useState(isStill);
+  return (
+    <svg viewBox="-160 -160 320 320" fill="none" stroke="currentColor" strokeWidth="0.6" aria-hidden="true" className="mx-auto w-full max-w-[300px] sm:max-w-[360px]">
+      <circle r="150" />
+      <ellipse rx="100" ry="150" />
+      <ellipse rx="45" ry="150" />
+      {BANDS.map(([word, y]) => {
+        const rx = Math.sqrt(150 * 150 - y * y);
+        const arc = (from) => `M${from} ${y}A${rx} ${rx * 0.24} 0 0 0 ${-from} ${y}`;
+        const step = (word.length + 3) * 9.2; // one letter is 7.2 wide plus 2 of space
+        return [
+          ["back", rx, "opacity-35"],
+          ["front", -rx, ""],
+        ].map(([side, from, look]) => (
+          <g key={word + side} className={look}>
+            <path id={word + side} d={arc(from)} />
+            <text stroke="none" fill="currentColor" fontSize="12" fontWeight="700" letterSpacing="2" xmlSpace="preserve">
+              <textPath href={`#${word}${side}`} startOffset={-step}>
+                {`${word} · `.repeat(8)}
+                {!still && <animate attributeName="startOffset" from={-step} to="0" dur="5s" repeatCount="indefinite" />}
+              </textPath>
+            </text>
+          </g>
+        ));
+      })}
+    </svg>
+  );
+}
+
 export default function ReadingScreen({ text, parts, items, onCancel, onFinished }) {
   const done = Boolean(items);
   const count = useDecoded(text.length, done);
-  const sentenceEnd = count < text.length ? (parts.find((p) => p.end > count)?.end ?? text.length) : count;
   const shown = done ? DETAILS.length : Math.ceil((count / text.length) * DETAILS.length);
+  // The sentence that is turning from signs into words. The last one stays.
+  const part = parts.find((p) => p.end > count) ?? parts.at(-1);
+  const read = Math.max(0, count - part.start);
 
   useEffect(() => {
     if (!done) return;
@@ -33,69 +73,46 @@ export default function ReadingScreen({ text, parts, items, onCancel, onFinished
     return () => clearTimeout(timer);
   }, [done, onFinished]);
 
-  // The first two happen in the browser at once. The last two are done when the server answers.
-  const steps = [
-    ["Read the message", "confirmed"],
-    ["Cut it into parts", "confirmed"],
-    ["Check every quote", done ? "confirmed" : "unclear"],
-    ["Find what is missing", done ? "confirmed" : "missing"],
-  ];
   return (
-    <div className="grid flex-1 max-lg:grid-rows-[auto_1fr] lg:grid-cols-[5fr_7fr]">
-      <div className="flex flex-col justify-between gap-8 bg-black px-6 py-8 text-on-black sm:px-16 sm:py-14 lg:gap-12">
-        <div className="max-lg:max-h-48 max-lg:overflow-hidden">
-          <h2 className="t-heading-m mb-4 lg:mb-6">Client’s message</h2>
-          <p className="sr-only">{text}</p>
-          <p className="t-body-l whitespace-pre-wrap" aria-hidden="true">
-            {text.slice(0, count)}
-            <span className="text-gold">{scramble(text.slice(count, sentenceEnd), count)}</span>
-            <span className="invisible">{text.slice(sentenceEnd)}</span>
-          </p>
-        </div>
-        <ol className="space-y-2 lg:space-y-4" aria-live="polite">
-          {steps.map(([name, state]) => (
-            <li
-              key={name}
-              className={`flex items-center gap-3.5 ${state === "unclear" ? "font-semibold" : state === "missing" ? "text-on-black-muted" : ""}`}
-            >
-              <Mark state={state} label={STEP[state]} tone={state === "missing" ? "" : undefined} className={`h-[18px] w-[15px] ${state === "unclear" ? "animate-pulse" : ""}`} />
-              {name}
+    <Page className="py-6 text-center sm:py-8">
+      <Globe />
+      <h1 role="status" className="mt-5 text-lg font-bold">
+        {done ? "Your brief is ready" : "Reading your message…"}
+      </h1>
+      <p aria-hidden="true" className="mx-auto mt-1 line-clamp-2 h-[2lh] max-w-2xl text-muted">
+        {part.text.slice(0, read)}
+        {scramble(part.text.slice(read), count)}
+      </p>
+      <div className="mx-auto mt-4 h-2 max-w-[488px] overflow-hidden bg-line">
+        <div className={`h-full bg-progress ${done ? "w-full" : "slide w-1/2"}`} />
+      </div>
+      <ul className="mx-auto mt-6 flex min-h-46 max-w-3xl flex-wrap content-start justify-center gap-2 sm:min-h-26">
+        {DETAILS.slice(0, shown).map((d, n) => {
+          const state = done && detailState(d.key, items);
+          return (
+            <li key={d.key} className="reveal">
+              {done ? (
+                <Tag key="result" look={toneOf({ key: d.key, state })} className="reveal" style={{ animationDelay: `${n * 100}ms` }}>
+                  {d.label}
+                  <span className="sr-only">: {state}</span>
+                </Tag>
+              ) : (
+                <span key="wait" className="inline-block bg-line px-1.5 text-[13px] leading-6 font-bold text-muted">
+                  {d.label}
+                </span>
+              )}
             </li>
-          ))}
-        </ol>
-      </div>
-      <div className="flex flex-col px-6 py-8 sm:px-16 sm:py-14">
-        <h1 className="t-display-m">{done ? "Your brief is ready" : "Reading the message"}</h1>
-        <p className="mt-3 mb-4 max-w-lg text-muted">We look for 12 details. Each one ends up confirmed, unclear or missing.</p>
-        <ul>
-          {DETAILS.slice(0, shown).map((d, n) => {
-            const state = done && detailState(d.key, items);
-            return (
-              <li key={d.key} className="reveal flex items-center justify-between gap-6 border-b border-line py-2.5">
-                <span className="t-body-m-strong">{d.label}</span>
-                {done ? (
-                  <span key="result" className={`reveal t-label-m flex items-center gap-3 ${TONE[state]}`} style={{ animationDelay: `${n * 100}ms` }}>
-                    {NAME[state]}
-                    <Mark state={state} label="" />
-                  </span>
-                ) : (
-                  <span key="wait" className="animate-pulse text-muted">
-                    Checking
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        {!done && (
-          <div className="mt-auto flex items-center justify-between gap-6 pt-8">
-            <p className="t-body-s text-muted">Usually a few seconds. When the AI is busy it can take half a minute.</p>
-            <Button look="outline" small onClick={onCancel}>
-              Cancel
-            </Button>
-          </div>
-        )}
-      </div>
-    </div>
+          );
+        })}
+      </ul>
+      {!done && (
+        <>
+          <Button look="outline" onClick={onCancel} className="max-sm:w-full">
+            Cancel
+          </Button>
+          <p className="t-body-s mt-3 text-muted">Usually a few seconds. When the AI is busy it can take half a minute.</p>
+        </>
+      )}
+    </Page>
   );
 }

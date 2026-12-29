@@ -1,6 +1,6 @@
-# BriefReady
+# DevScope
 
-Paste a client's message about a website. BriefReady shows what is confirmed, what is unclear and what is missing, and writes the questions to send back. No sign-in. Nothing is sent until you press send in your own email or WhatsApp.
+Paste a client's message about a website. DevScope shows what is confirmed, what is unclear and what is missing, and writes the questions to send back. No sign-in. Nothing is sent until you press send in your own email or WhatsApp. Earlier name: BriefReady.
 
 ## The No-Guess Rule
 

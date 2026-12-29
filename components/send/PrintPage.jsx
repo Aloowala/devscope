@@ -18,24 +18,24 @@ function Sheet({ brief }) {
   return (
     <>
       <div className="mb-6 flex flex-wrap gap-3 print:hidden">
-        <Button icon="file-down" onClick={() => window.print()}>Save as PDF</Button>
+        <Button onClick={() => window.print()}>Save as PDF</Button>
         <Button look="outline" href={`/brief/${brief.id}`}>
           Back to brief
         </Button>
       </div>
-      <article className="max-w-3xl space-y-8 print:max-w-none">
+      <article className="card max-w-3xl space-y-8 sm:p-10 print:max-w-none print:border-0 print:p-0">
         <header>
-          <h1 className="t-display-m">{brief.title}</h1>
+          <h1 className="t-display-l">{brief.title}</h1>
           <p className="text-muted">{new Date(brief.updatedAt).toLocaleDateString("en-GB", { dateStyle: "long" })}</p>
         </header>
         {confirmed.length > 0 && (
           <section>
-            <h2 className="t-heading-m mb-3">What I noted</h2>
+            <h2 className="t-heading mb-3">What I noted</h2>
             <ul className="space-y-4">
               {confirmed.map((i) => (
                 <li key={i.id} className="break-inside-avoid">
                   <strong>{detailOf(i.key).label}:</strong> {i.answer?.text ?? i.title}
-                  {!i.answer && i.quote && <span className="block text-deepgold">You wrote: “{i.quote.text}”</span>}
+                  {!i.answer && i.quote && <span className="t-body-s block text-muted">You wrote: “{i.quote.text}”</span>}
                 </li>
               ))}
             </ul>
@@ -45,7 +45,7 @@ function Sheet({ brief }) {
           ([title, list]) =>
             list.length > 0 && (
               <section key={title}>
-                <h2 className="t-heading-m mb-3">{title}</h2>
+                <h2 className="t-heading mb-3">{title}</h2>
                 <ul className="list-disc space-y-2 pl-5">
                   {list.map((q) => (
                     <li key={q.id}>{q.text}</li>

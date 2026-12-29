@@ -1,48 +1,38 @@
 @import "tailwindcss";
 
+/* The values come from newdesign/files/tokens.css and the Figma file. */
 @theme {
-  /* Colours */
-  --color-black: #000000;
-  --color-ink: #1D1D1F;
-  --color-panel: #161618;
-  --color-panel-line: #34343A;
-  --color-white: #FFFFFF;
-  --color-paper: #F7F7FA;
-  --color-mist: #EDEDF2;
-  --color-line: #DCDCE3;
-  --color-muted: #5F5F69;
-  --color-on-black: #F5F5F8;
-  --color-on-black-muted: #A6A6B1;
-  --color-gold: #C8A766;
-  --color-deepgold: #73561A;
-  --color-softgold: #F3EBDA;
-  /* States: confirmed, unclear, missing. `.bg-black` below has the lighter ones. */
-  --color-ok: #1A7A43;
-  --color-partial: #946B0C;
-  --color-lost: #C4352B;
+  --color-ink: #141414;
+  --color-paper: #fafaf7;
+  --color-white: #ffffff;
+  --color-muted: #5c5c5c;
+  --color-line: #d4d4d0;
+  --color-must: #c62828;
+  --color-must-bg: #fde3e1;
+  --color-check: #7a5200;
+  --color-check-bg: #fff0b8;
+  --color-ok: #1b6b32;
+  --color-ok-bg: #ddf3e2;
+  --color-progress: #f2b805;
 
-  /* Fonts. Set these two variables with next/font/google in app/layout.jsx */
-  --font-head: var(--font-urbanist), "Urbanist", sans-serif;
-  --font-sans: var(--font-figtree), "Figtree", sans-serif;
+  /* Fonts are loaded in app/layout.jsx */
+  --font-head: var(--font-anton), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-plex), ui-monospace, monospace;
 
-  /* Shapes */
-  --radius-box: 6px;
-  --shadow-lift: 0 1px 2px rgb(13 13 20 / .05), 0 24px 60px -12px rgb(13 13 20 / .10);
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer base {
   html {
     overflow-x: clip;
-    scroll-padding-top: 2rem;
+    scroll-padding-top: 1.5rem;
     scroll-behavior: smooth;
   }
   body {
-    background: var(--color-white);
+    background: var(--color-paper);
     color: var(--color-ink);
+    font-feature-settings: "zero";
     overflow-wrap: anywhere;
-    /* From the edge of the content to the edge of the window, for panels that run off the page. */
-    --bleed: calc(max(0px, (100vw - 1440px) / 2) + 4rem);
   }
   button:not(:disabled),
   summary {
@@ -51,55 +41,49 @@
   summary::-webkit-details-marker {
     display: none;
   }
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
   :focus-visible {
-    outline: 2px solid var(--color-ink);
-    outline-offset: 2px;
-  }
-  .bg-black {
-    --color-ok: #5FD08F;
-    --color-partial: #E3B95B;
-    --color-lost: #FF8076;
-  }
-  .bg-black :focus-visible {
-    outline-color: var(--color-gold);
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
   }
   dialog::backdrop {
-    background: rgb(0 0 0 / 0.6);
+    background: rgb(20 20 20 / 0.6);
   }
 }
 
 @layer components {
   /* Text styles */
-  .t-display-xl { font-family: var(--font-head); font-weight: 500; font-size: 76px; line-height: 80px; letter-spacing: -0.03em; }
-  .t-display-l { font-family: var(--font-head); font-weight: 500; font-size: 52px; line-height: 56px; letter-spacing: -0.025em; }
-  .t-display-m { font-family: var(--font-head); font-weight: 500; font-size: 38px; line-height: 44px; letter-spacing: -0.02em; }
-  .t-heading-l { font-family: var(--font-head); font-weight: 600; font-size: 28px; line-height: 34px; letter-spacing: -0.012em; }
-  .t-heading-m { font-family: var(--font-head); font-weight: 600; font-size: 22px; line-height: 28px; letter-spacing: -0.008em; }
-  .t-body-l { font-family: var(--font-sans); font-weight: 400; font-size: 19px; line-height: 30px; }
-  .t-body-m { font-family: var(--font-sans); font-weight: 400; font-size: 16px; line-height: 25px; }
-  .t-body-m-strong { font-family: var(--font-sans); font-weight: 600; font-size: 16px; line-height: 25px; }
-  .t-body-s { font-family: var(--font-sans); font-weight: 400; font-size: 14px; line-height: 21px; }
-  .t-label-m { font-family: var(--font-sans); font-weight: 600; font-size: 15px; line-height: 20px; }
-  .t-label-s { font-family: var(--font-sans); font-weight: 500; font-size: 13px; line-height: 18px; }
+  .t-display-xl { font-family: var(--font-head); font-size: clamp(3.25rem, 7vw, 5rem); line-height: 1.1; text-transform: uppercase; }
+  .t-display-l { font-family: var(--font-head); font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.1; }
+  .t-display-m { font-family: var(--font-head); font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.2; }
+  .t-heading { font-family: var(--font-head); font-size: 1.75rem; line-height: 1.2; }
+  .t-body { font-family: var(--font-sans); font-weight: 500; font-size: 15px; line-height: 1.55; }
+  .t-body-s { font-family: var(--font-sans); font-weight: 500; font-size: 14px; line-height: 1.5; }
+  .t-label { font-family: var(--font-sans); font-weight: 700; font-size: 14px; line-height: 20px; }
 
-  @media (max-width: 639px) {
-    .t-display-xl { font-size: 52px; line-height: 56px; letter-spacing: -0.025em; }
-    .t-display-l { font-size: 38px; line-height: 44px; letter-spacing: -0.02em; }
-    .t-display-m { font-size: 28px; line-height: 34px; letter-spacing: -0.012em; }
+  .card { border: 2px solid var(--color-ink); background: var(--color-white); padding: 1rem; }
+  @media (min-width: 640px) {
+    .card { padding: 1.5rem; }
   }
 
-  .pop[open] {
-    animation: pop 250ms var(--ease-out-strong);
-  }
-  .reveal {
-    animation: pop 400ms var(--ease-out-strong) backwards;
-  }
+  .pop[open] { animation: pop 250ms var(--ease-out-strong); }
+  .reveal { animation: pop 400ms var(--ease-out-strong) backwards; }
+  .slide { animation: slide 1.4s ease-in-out infinite alternate; }
 }
 
 @keyframes pop {
   from {
     opacity: 0;
     transform: translateY(24px);
+  }
+}
+
+@keyframes slide {
+  to {
+    transform: translateX(100%);
   }
 }
 

@@ -13,16 +13,16 @@ export default function SectionNav({ sections }) {
     return () => watcher.disconnect();
   }, [ids]);
   return (
-    <nav aria-label="Sections" className="hidden xl:sticky xl:top-6 xl:block">
+    <nav aria-label="Sections" className="flex flex-wrap gap-2 lg:col-span-2 xl:sticky xl:top-6 xl:col-span-1 xl:flex-col xl:gap-1.5">
       {sections.map(([id, name, count]) => (
         <a
           key={id}
           href={`#${id}`}
           aria-current={current === id ? "true" : undefined}
-          className={`t-body-s flex min-h-11 items-center justify-between rounded-l-box rounded-r-[22px] px-3.5 hover:bg-paper ${current === id ? "bg-mist font-semibold" : ""}`}
+          className={`t-label flex min-h-11 items-center justify-between gap-2 border px-2.5 ${current === id ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-ink"}`}
         >
           {name}
-          <span className="font-normal text-muted">{count}</span>
+          <span className={`font-medium ${current === id ? "" : "text-muted"}`}>{count}</span>
         </a>
       ))}
     </nav>

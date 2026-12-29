@@ -7,12 +7,10 @@ import { splitMessage } from "@/lib/split";
 import { createBrief, takeDraft } from "@/lib/store";
 import ReadingScreen from "./ReadingScreen";
 import Button from "./ui/Button";
-import Field from "./ui/Field";
 import Icon from "./ui/Icon";
-import Mark from "./ui/Mark";
 import Page from "./ui/Page";
 
-export default function PasteBox({ children }) {
+export default function PasteBox() {
   const router = useRouter();
   const [text, setText] = useState(takeDraft);
   const [error, setError] = useState(null);
@@ -55,44 +53,39 @@ export default function PasteBox({ children }) {
 
   if (reading) return <ReadingScreen text={text} parts={reading.parts} items={reading.items} onCancel={cancel} onFinished={finish} />;
 
+  const tooLong = text.length > MAX_CHARS;
   return (
-    <>
-      <Page className="grid items-center pt-8 sm:py-18 lg:grid-cols-[1fr_1.25fr] lg:gap-12">
-        <div className="pb-8">
-          <h1 className="t-display-xl"><span className="block">Paste the message.</span> Send the right questions.</h1>
-          <p className="t-body-l mt-6 text-muted">
-            BriefReady reads your client’s message and shows what they said, what is unclear and what they forgot. Then it writes the email
-            back.
-          </p>
-          <p className="mt-6 flex flex-wrap items-center gap-x-2.5">
-            <Mark state="confirmed" label="" />
-            <strong className="t-body-m-strong">No quote, no Confirmed.</strong>
-            <span className="text-muted">We never guess a detail.</span>
-          </p>
-        </div>
-        <form
-          onSubmit={submit}
-          className="bg-black py-8 text-on-black max-lg:-mx-6 max-lg:px-6 max-lg:sm:-mx-16 max-lg:sm:px-16 lg:-mr-(--bleed) lg:rounded-l-box lg:py-11 lg:pr-(--bleed) lg:pl-11"
-        >
-          <Field
-            as="textarea"
-            dark
-            label={<span className="t-heading-m">Your client’s message</span>}
+    <Page className="py-8 sm:py-12">
+      <div className="mx-auto max-w-[968px]">
+        <h1 className="t-display-xl">Drop it in</h1>
+        <p className="mt-2 mb-6 text-muted">Paste your client’s message. See what is clear, what is missing and what to ask.</p>
+        <form onSubmit={submit} className="card">
+          <label htmlFor="message" className="flex items-center gap-3 text-lg font-bold sm:text-[22px]">
+            <Icon name="pencil" className="size-6" />
+            Write the message
+          </label>
+          <textarea
+            id="message"
             rows={11}
-            className="sm:p-6 sm:text-[19px] sm:leading-[30px]"
+            placeholder="Type or paste what the client sent…"
+            className="mt-3 block w-full resize-y py-2 text-base outline-offset-6"
             value={text}
             onChange={(e) => {
               setText(e.target.value);
               setError(null);
             }}
-            error={error}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "message-error" : undefined}
           />
-          <div className="mt-6 flex flex-wrap items-center gap-3 max-sm:flex-col max-sm:items-stretch">
-            <Button type="submit" look="gold">
-              Create brief
-            </Button>
+          {error && (
+            <p id="message-error" role="alert" className="mt-3 bg-must-bg px-3 py-2 font-bold text-must">
+              {error}
+            </p>
+          )}
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <p className={`t-body-s mr-auto ${tooLong ? "font-bold text-must" : "text-muted"}`}>{text.length} / 5000</p>
             <Button
-              look="dark"
+              look="outline"
               onClick={() => {
                 setText(BAKERY);
                 setError(null);
@@ -100,17 +93,15 @@ export default function PasteBox({ children }) {
             >
               Use a sample
             </Button>
-            <p className={`t-body-s sm:ml-auto ${text.length > MAX_CHARS ? "text-red-300" : "text-on-black-muted"}`}>
-              {text.length.toLocaleString("en")} of 5,000 characters
-            </p>
+            <Button type="submit" arrow className="max-sm:w-full">
+              Check it
+            </Button>
           </div>
-          <p className="t-body-s mt-6 flex gap-2.5 text-on-black-muted">
-            <Icon name="info" />
-            AI services read the text. Emails and phone numbers are hidden from them first. We keep no copy on our server.
-          </p>
         </form>
-      </Page>
-      {children}
-    </>
+        <p className="t-body-s mt-4 text-muted">
+          AI services read the text. Emails and phone numbers are hidden from them first. We keep no copy on our server.
+        </p>
+      </div>
+    </Page>
   );
 }

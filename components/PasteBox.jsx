@@ -106,7 +106,7 @@ export default function PasteBox({ children }) {
           </div>
           <p className="t-body-s mt-6 flex gap-2.5 text-on-black-muted">
             <Icon name="info" />
-            An AI service reads the text. Emails and phone numbers are hidden from it first. We keep no copy on our server.
+            AI services read the text. Emails and phone numbers are hidden from them first. We keep no copy on our server.
           </p>
         </form>
       </Page>

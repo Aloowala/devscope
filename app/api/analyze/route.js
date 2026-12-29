@@ -20,8 +20,8 @@ export async function POST(request) {
     const reading = restore(await readMessage(hidden, { abortSignal: request.signal }));
     return Response.json(checkReading(sentences, text, reading));
   } catch (e) {
-    // Only the kind of error. The error itself can hold the client's text.
-    console.error("analyze failed:", e?.name, e?.statusCode ?? "");
+    // Only the kind of each AI's error. The error itself can hold the client's text.
+    console.error("analyze failed:", (e?.errors ?? [e]).map((x) => `${x?.name} ${(x?.lastError ?? x)?.statusCode ?? ""}`).join(", "));
     // No AI: the standard reader alone still gives a brief, with nothing Confirmed.
     const nothing = { title: "", tags: [], findings: [], deliverables: [] };
     return Response.json({ ...checkReading(sentences, text, nothing), basic: true });

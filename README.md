@@ -1,5 +1,7 @@
 # DevScope
 
+**Try it: https://briefready-chi-ashen.vercel.app**
+
 Paste a client's message about a website. DevScope shows what is confirmed, what is unclear and what is missing, and writes the questions to send back. No sign-in. You send the questions from your own Gmail, or copy them for WhatsApp. DevScope never sends anything. Earlier name: BriefReady.
 
 ## The No-Guess Rule

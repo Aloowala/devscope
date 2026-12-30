@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { lengthError, MAX_CHARS, READ_ERROR } from "@/lib/limits";
-import { BAKERY } from "@/lib/sample";
+import { SAMPLES } from "@/lib/samples";
 import { splitMessage } from "@/lib/split";
 import { createBrief, takeDraft } from "@/lib/store";
 import ReadingScreen from "./ReadingScreen";
@@ -82,17 +82,24 @@ export default function PasteBox() {
               {error}
             </p>
           )}
+          <div role="group" aria-label="Try a sample" className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+            <span className="t-label mr-2 max-sm:w-full">Try a sample</span>
+            {SAMPLES.map((sample) => (
+              <Button
+                key={sample.name}
+                look={text === sample.text ? "primary" : "outline"}
+                aria-pressed={text === sample.text}
+                onClick={() => {
+                  setText(sample.text);
+                  setError(null);
+                }}
+              >
+                {sample.name}
+              </Button>
+            ))}
+          </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <p className={`t-body-s mr-auto ${tooLong ? "font-bold text-must" : "text-muted"}`}>{text.length} / 5000</p>
-            <Button
-              look="outline"
-              onClick={() => {
-                setText(BAKERY);
-                setError(null);
-              }}
-            >
-              Use a sample
-            </Button>
             <Button type="submit" arrow className="max-sm:w-full">
               Check it
             </Button>

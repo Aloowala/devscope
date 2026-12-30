@@ -11,8 +11,8 @@ const STEPS = [
 ];
 
 const TAGS = [
-  ["ok", "Confirmed", "The client said it. Their own words sit next to it, so you can check.", "Live before 14 February", "“Want it live before 14 February”"],
-  ["must", "Must ask", "You cannot start without this answer.", "Order form, or online payment too?", "“send cake orders from the site”"],
+  ["ok", "Confirmed", "The client said it. Their own words sit next to it, so you can check.", "UPI and card payments", "“UPI/card payments”"],
+  ["must", "Must ask", "You cannot start without this answer.", "Until what time can people order for the same day?", "“same-day/midnight”"],
   ["check", "Good to know", "It helps the plan, but the work can start without it.", "Do you have a domain and hosting?", "The client did not say this."],
 ];
 

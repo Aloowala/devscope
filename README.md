@@ -43,7 +43,7 @@ Import the repo on [vercel.com/new](https://vercel.com/new), add your own keys u
 
 ## Kinds of project
 
-`lib/presets.js` holds 7 kinds: Basic, Business website, Online shop, Booking site, Web app, Portfolio and Redesign. We guess the kind from the client's words and you can change it. Each kind adds questions to the 12 details, and some answers bring follow-up questions. The questions come from guides by web agencies, not from statistics. They are not compared with the message, so untick one the client already answered.
+`lib/presets.js` holds 7 kinds: Basic, Business website, Online shop, Booking site, Web app, Portfolio and Redesign. We guess the kind from the client's words and you can change it. Each kind adds questions to the 12 details, and some answers bring follow-up questions. The questions come from guides by web agencies, not from statistics. Payment, delivery and reminders are answered from the client's own words when the message says it. The others are not compared with the message, so untick one the client already answered.
 
 ## AI test results (28 December 2026)
 

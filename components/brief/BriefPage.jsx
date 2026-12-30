@@ -120,7 +120,7 @@ function Brief({ brief }) {
         <div className="grid items-start gap-6 lg:grid-cols-[21.25rem_minmax(0,1fr)] lg:pt-6 xl:gap-9">
           <ClientMessage
             text={brief.messages[0].text}
-            items={brief.items}
+            items={items}
             lit={lit}
             className={`lg:block ${view === "message" ? "" : "hidden"}`}
           />

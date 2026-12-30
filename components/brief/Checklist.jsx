@@ -25,18 +25,22 @@ export default function Checklist({ brief, update }) {
         return (
           <li key={d.id} className="flex items-center gap-1 py-3.5">
             <Checkbox label={`Done: ${d.title}`} checked={d.done} onChange={(e) => change(d.id, { done: e.target.checked })} />
-            <div className="min-w-0 flex-1">
-              <Tag look={status === "wait" ? "check" : "ok"}>{status === "wait" ? "Must wait" : "Can start"}</Tag>
-              <EditableText label="work" value={d.title} onSave={(title) => change(d.id, { title })}>
-                <span className={`font-bold ${d.done ? "text-muted line-through" : ""}`}>{d.title}</span>
-              </EditableText>
-              {waitsFor && <p className="t-body-s text-muted">Waits for: {waitsFor}</p>}
-            </div>
-            <IconButton
-              icon="x"
-              label={`Remove ${d.title}`}
-              onClick={() => update((b) => ({ deliverables: b.deliverables.filter((x) => x.id !== d.id) }))}
-            />
+            <EditableText
+              label="work"
+              value={d.title}
+              onSave={(title) => change(d.id, { title })}
+              above={<Tag look={status === "wait" ? "check" : "ok"}>{status === "wait" ? "Must wait" : "Can start"}</Tag>}
+              below={waitsFor && <p className="t-body-s text-muted">Waits for: {waitsFor}</p>}
+              actions={
+                <IconButton
+                  icon="x"
+                  label={`Remove ${d.title}`}
+                  onClick={() => update((b) => ({ deliverables: b.deliverables.filter((x) => x.id !== d.id) }))}
+                />
+              }
+            >
+              <h3 className={`font-bold ${d.done ? "text-muted line-through" : ""}`}>{d.title}</h3>
+            </EditableText>
           </li>
         );
       })}

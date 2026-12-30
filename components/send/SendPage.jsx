@@ -100,12 +100,13 @@ function Send({ brief }) {
                 onChange={(e) => setOutgoing({ to: e.target.value })}
                 error={badEmail ? "Check the email address." : null}
               />
-              <label className="mt-3 flex items-center gap-2 border-b border-line font-bold">
-                Subject:
-                <input
-                  className="min-h-12 min-w-0 flex-1 text-base outline-offset-0"
+              <label className="mt-3 flex items-start gap-2 border-b border-line font-bold">
+                <span className="py-3">Subject:</span>
+                <textarea
+                  rows={2}
+                  className="field-sizing-content min-w-0 flex-1 resize-none py-3 text-base leading-[1.45] outline-offset-0"
                   value={subject}
-                  onChange={(e) => edit({ subject: e.target.value })}
+                  onChange={(e) => edit({ subject: e.target.value.replace(/\n/g, " ") })}
                 />
               </label>
               {message}

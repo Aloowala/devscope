@@ -12,7 +12,7 @@ export default function Field({ label, as: As = "input", hint, error, className 
       </label>
       <As
         id={id}
-        className={`${inputClass} ${className}`}
+        className={`${inputClass} ${As === "textarea" ? "field-sizing-content block min-h-24 resize-y" : ""} ${className}`}
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? `${id}-note` : undefined}
         {...props}

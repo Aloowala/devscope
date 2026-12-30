@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { DETAILS, detailState } from "@/lib/details";
 import { scramble } from "@/lib/scramble";
+import Globe from "./Globe";
 import Button from "./ui/Button";
 import Page from "./ui/Page";
 import Tag, { toneOf } from "./ui/Tag";
@@ -19,43 +20,6 @@ function useDecoded(length, done) {
     return () => clearInterval(timer);
   }, [length, done, finished]);
   return count;
-}
-
-const BANDS = [
-  ["CHECKING", -95],
-  ["READING", -35],
-  ["SORTING", 30],
-  ["ASKING", 92],
-];
-
-function Globe() {
-  const [still] = useState(isStill);
-  return (
-    <svg viewBox="-160 -160 320 320" fill="none" stroke="currentColor" strokeWidth="0.6" aria-hidden="true" className="mx-auto w-full max-w-[300px] sm:max-w-[360px]">
-      <circle r="150" />
-      <ellipse rx="100" ry="150" />
-      <ellipse rx="45" ry="150" />
-      {BANDS.map(([word, y]) => {
-        const rx = Math.sqrt(150 * 150 - y * y);
-        const arc = (from) => `M${from} ${y}A${rx} ${rx * 0.24} 0 0 0 ${-from} ${y}`;
-        const step = (word.length + 3) * 9.2; // one letter is 7.2 wide plus 2 of space
-        return [
-          ["back", rx, "opacity-35"],
-          ["front", -rx, ""],
-        ].map(([side, from, look]) => (
-          <g key={word + side} className={look}>
-            <path id={word + side} d={arc(from)} />
-            <text stroke="none" fill="currentColor" fontSize="12" fontWeight="700" letterSpacing="2" xmlSpace="preserve">
-              <textPath href={`#${word}${side}`} startOffset={-step}>
-                {`${word} · `.repeat(8)}
-                {!still && <animate attributeName="startOffset" from={-step} to="0" dur="5s" repeatCount="indefinite" />}
-              </textPath>
-            </text>
-          </g>
-        ));
-      })}
-    </svg>
-  );
 }
 
 export default function ReadingScreen({ text, parts, items, onCancel, onFinished }) {

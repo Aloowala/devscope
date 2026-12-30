@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { buildEmail, buildWhatsApp, gmailLink, mailtoLink, questionsFor, whatsAppNumber } from "@/lib/message";
-import { updateBrief } from "@/lib/store";
+import { buildEmail, buildWhatsApp, gmailLink, mailtoLink, questionsFor } from "@/lib/message";
+import { setSender, updateBrief, useSender } from "@/lib/store";
 import BriefGate from "../BriefGate";
 import Button from "../ui/Button";
 import Checkbox from "../ui/Checkbox";
@@ -16,10 +16,11 @@ export default function SendPage() {
 
 const TABS = ["Email", "WhatsApp", "PDF"];
 const NEW_TAB = { target: "_blank", rel: "noreferrer" };
+const isBad = (email) => email !== "" && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email);
 
 function Send({ brief }) {
   const [tab, setTab] = useState("Email");
-  const [phone, setPhone] = useState("");
+  const sender = useSender();
   const [replacing, setReplacing] = useState(null); // the new `off` list that waits for a yes
   const { outgoing } = brief;
 
@@ -37,9 +38,10 @@ function Send({ brief }) {
   };
 
   const to = outgoing.to.trim();
-  const badEmail = to !== "" && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(to);
-  const email = { to, subject, body };
-  const number = whatsAppNumber(phone);
+  const from = sender.trim();
+  const same = from !== "" && from.toLowerCase() === to.toLowerCase();
+  const badEmail = isBad(from) || isBad(to) || same;
+  const email = { from, to, subject, body };
 
   const all = questionsFor(brief);
   const inMessage = all.filter((q) => !outgoing.off.includes(q.id)).length;
@@ -91,15 +93,27 @@ function Send({ brief }) {
         <div className="card min-w-0">
           {tab === "Email" && (
             <>
-              <Field
-                type="email"
-                label="To your client"
-                placeholder="client@example.com"
-                autoComplete="off"
-                value={outgoing.to}
-                onChange={(e) => setOutgoing({ to: e.target.value })}
-                error={badEmail ? "Check the email address." : null}
-              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field
+                  type="email"
+                  label="From: you"
+                  placeholder="you@gmail.com"
+                  autoComplete="email"
+                  value={sender}
+                  onChange={(e) => setSender(e.target.value)}
+                  hint="Gmail opens with this account. Leave it empty to use your main one."
+                  error={isBad(from) ? "Check your email address." : null}
+                />
+                <Field
+                  type="email"
+                  label="To: your client"
+                  placeholder="client@example.com"
+                  autoComplete="off"
+                  value={outgoing.to}
+                  onChange={(e) => setOutgoing({ to: e.target.value })}
+                  error={isBad(to) ? "Check the client’s email address." : same ? "This is your own address. Write the client’s address here." : null}
+                />
+              </div>
               <label className="mt-3 flex items-start gap-2 border-b border-line font-bold">
                 <span className="py-3">Subject:</span>
                 <textarea
@@ -119,32 +133,17 @@ function Send({ brief }) {
                 </Button>
                 <CopyButton text={body}>Copy text</CopyButton>
               </div>
-              <p className="t-body-s mt-4 text-muted">Nothing is sent until you press Send in your email.</p>
+              <p className="t-body-s mt-4 text-muted">The email goes from your account to your client. You press Send. We never ask for a password.</p>
             </>
           )}
           {tab === "WhatsApp" && (
             <>
-              <Field
-                type="tel"
-                label="Client’s WhatsApp number"
-                placeholder="+91 98765 43210"
-                autoComplete="off"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                hint="Start with the country code."
-                error={phone && !number ? "Add the full number with the country code, for example +91 98765 43210." : null}
-              />
-              <div className="mt-4 border-t border-line">{message}</div>
-              <div className="flex flex-wrap gap-2.5 max-sm:flex-col">
-                <Button
-                  arrow
-                  {...(number ? { href: `https://wa.me/${number}?text=${encodeURIComponent(body)}`, ...NEW_TAB } : { disabled: true })}
-                >
-                  Open WhatsApp
-                </Button>
-                <CopyButton text={body}>Copy text</CopyButton>
-              </div>
-              <p className="t-body-s mt-4 text-muted">Nothing is sent until you press send in WhatsApp.</p>
+              <h2 className="font-bold">WhatsApp message</h2>
+              <p className="t-body-s mt-1 text-muted">Copy it and paste it in your chat with the client.</p>
+              <div className="mt-3 border-t border-line">{message}</div>
+              <CopyButton text={body} look="primary" className="max-sm:w-full">
+                Copy text
+              </CopyButton>
             </>
           )}
           {tab === "PDF" && (

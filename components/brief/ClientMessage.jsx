@@ -22,7 +22,7 @@ const LOOK = {
   ok: ["text-ok font-bold", "bg-ok text-white font-bold"],
 };
 
-export default function ClientMessage({ text, items, lit }) {
+export default function ClientMessage({ text, items, lit, className }) {
   const router = useRouter();
   const litRef = useRef(null);
   useEffect(() => {
@@ -32,7 +32,7 @@ export default function ClientMessage({ text, items, lit }) {
   const all = pieces(text, items);
   const first = all.find((p) => p.items.some((i) => i.id === lit));
   return (
-    <aside className="card min-w-0 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
+    <aside className={`card min-w-0 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto ${className}`}>
       <h2 className="font-bold">Client message</h2>
       <p className="t-body-s mt-2 whitespace-pre-wrap">
         {all.map((p) => {

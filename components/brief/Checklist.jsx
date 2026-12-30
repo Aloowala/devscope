@@ -6,6 +6,7 @@ import Checkbox from "../ui/Checkbox";
 import { inputClass } from "../ui/Field";
 import Tag from "../ui/Tag";
 import EditableText from "./EditableText";
+import Estimate from "./Estimate";
 import Section from "./Section";
 
 export default function Checklist({ brief, update }) {
@@ -19,7 +20,8 @@ export default function Checklist({ brief, update }) {
     e.currentTarget.reset();
   };
   return (
-    <Section id="deliverables" title="Deliverables" hint="A checklist of what you will hand over.">
+    <Section id="deliverables" title="Deliverables" hint="A checklist of what you will hand over. Tick what is done.">
+      <Estimate days={brief.estimateDays} update={update} />
       {brief.deliverables.map((d) => {
         const { status, waitsFor } = getDeliverableStatus(d, brief.items);
         return (

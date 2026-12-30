@@ -1,6 +1,6 @@
 "use client";
-import { DETAILS, detailOf } from "@/lib/details";
-import { questionsFor } from "@/lib/message";
+import { noteOf, questionsFor } from "@/lib/message";
+import { allItems } from "@/lib/presets";
 import BriefGate from "../BriefGate";
 import Button from "../ui/Button";
 
@@ -9,7 +9,7 @@ export default function PrintPage() {
 }
 
 function Sheet({ brief }) {
-  const confirmed = DETAILS.flatMap((d) => brief.items.filter((i) => i.key === d.key && i.state === "confirmed"));
+  const confirmed = allItems(brief).filter((i) => i.state === "confirmed");
   const questions = questionsFor(brief).filter((q) => !brief.outgoing.off.includes(q.id));
   const groups = [
     ["Important", questions.filter((q) => q.must)],
@@ -34,7 +34,7 @@ function Sheet({ brief }) {
             <ul className="space-y-4">
               {confirmed.map((i) => (
                 <li key={i.id} className="break-inside-avoid">
-                  <strong>{detailOf(i.key).label}:</strong> {i.answer?.text ?? i.title}
+                  <strong>{noteOf(i)[0]}</strong> {noteOf(i)[1]}
                   {!i.answer && i.quote && <span className="t-body-s block text-muted">You wrote: “{i.quote.text}”</span>}
                 </li>
               ))}
@@ -54,6 +54,7 @@ function Sheet({ brief }) {
               </section>
             ),
         )}
+        {brief.outgoing.note?.trim() && <p className="whitespace-pre-wrap">{brief.outgoing.note.trim()}</p>}
       </article>
     </>
   );

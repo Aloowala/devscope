@@ -1,24 +1,24 @@
-import { detailOf } from "@/lib/details";
-import Button from "../ui/Button";
+import Button, { IconButton } from "../ui/Button";
 import Icon from "../ui/Icon";
-import { ItemTag } from "../ui/Tag";
+import Tag, { toneOf } from "../ui/Tag";
 import EditableText from "./EditableText";
 
 // An open row shows what to ask the client. A confirmed row shows what the client wants.
-export default function ItemRow({ item, lit, onQuote, onAnswer, onEdit }) {
-  const { label } = detailOf(item.key);
-  const { answer } = item;
+export default function ItemRow({ item, lit, onQuote, onAnswer, onEdit, onRemove }) {
+  const { answer, label } = item;
   const open = item.state !== "confirmed";
   const field = open ? "question" : "title";
   return (
-    <li className="flex py-3.5">
+    <li className={`flex py-3.5 ${item.after ? "border-l-4 border-l-progress pl-3" : ""}`}>
       <EditableText
         label={label}
         value={item[field]}
         onSave={answer ? undefined : (text) => onEdit({ [field]: text, edited: true })}
-        above={<ItemTag item={item} />}
+        above={<Tag look={toneOf(item)}>{label}</Tag>}
         below={
           <>
+            {answer && <p className="t-body-s">{item.question}</p>}
+            {item.after && !answer && <p className="t-body-s text-muted">Because the answer was “{item.after}”</p>}
             {answer && <p className="t-body-s text-muted">Added by you{answer.where && `. The client said it here: ${answer.where}`}</p>}
             {!answer && item.quote && (
               <button
@@ -36,18 +36,18 @@ export default function ItemRow({ item, lit, onQuote, onAnswer, onEdit }) {
           </>
         }
         actions={
-          (open || answer) && (
-            <Button look="outline" onClick={onAnswer} aria-label={`${open ? "Add" : "Change"} answer: ${label}`} className="max-sm:size-11 max-sm:min-h-0 max-sm:px-0">
-              <span className="max-sm:hidden">{open ? "Add answer" : "Change answer"}</span>
-              <Icon name={open ? "plus" : "pencil"} className="size-[18px] sm:hidden" />
-            </Button>
-          )
+          <>
+            {(open || answer) && (
+              <Button look="outline" onClick={onAnswer} aria-label={`${open ? "Add" : "Change"} answer: ${item.question}`} className="max-sm:size-11 max-sm:min-h-0 max-sm:px-0">
+                <span className="max-sm:hidden">{open ? "Add answer" : "Change answer"}</span>
+                <Icon name={open ? "plus" : "pencil"} className="size-[18px] sm:hidden" />
+              </Button>
+            )}
+            {onRemove && <IconButton icon="x" label={`Remove ${label}`} onClick={onRemove} />}
+          </>
         }
       >
-        <h3 className="font-bold">
-          {(answer || !open) && `${label}: `}
-          {answer ? answer.text : item[field]}
-        </h3>
+        <h3 className="font-bold">{answer ? answer.text : item[field]}</h3>
       </EditableText>
     </li>
   );

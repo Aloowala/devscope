@@ -2,23 +2,18 @@
 import { useState } from "react";
 import { buildEmail, buildWhatsApp, gmailLink, mailtoLink, questionsFor } from "@/lib/message";
 import { setSender, updateBrief, useSender } from "@/lib/store";
-import BriefGate from "../BriefGate";
 import Button from "../ui/Button";
 import Checkbox from "../ui/Checkbox";
 import CopyButton from "../ui/CopyButton";
 import Dialog from "../ui/Dialog";
 import Field from "../ui/Field";
-import ViewSwitch from "../ui/ViewSwitch";
-
-export default function SendPage() {
-  return <BriefGate>{(brief) => <Send brief={brief} />}</BriefGate>;
-}
+import Icon from "../ui/Icon";
 
 const TABS = ["Email", "WhatsApp", "PDF"];
 const NEW_TAB = { target: "_blank", rel: "noreferrer" };
 const isBad = (email) => email !== "" && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email);
 
-function Send({ brief }) {
+export default function Send({ brief }) {
   const [tab, setTab] = useState("Email");
   const sender = useSender();
   const [replacing, setReplacing] = useState(null); // the new `off` list that waits for a yes
@@ -58,36 +53,53 @@ function Send({ brief }) {
 
   return (
     <>
-      <ViewSwitch id={brief.id} on="Client" />
-      <Button look="quiet" href={`/brief/${brief.id}`} className="-ml-4 max-sm:hidden">
-        <span aria-hidden="true">←</span> Back to brief
-      </Button>
-      <h1 className="t-display-l mb-4">Ask the client</h1>
-
-      <div className="grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-14">
-        <div>
-          <div role="group" aria-label="How to send" className="flex gap-2.5">
-            {TABS.map((name) => (
-              <Button key={name} look={tab === name ? "primary" : "outline"} aria-pressed={tab === name} onClick={() => setTab(name)}>
-                {name}
-              </Button>
-            ))}
-          </div>
-          <fieldset className="mt-5 min-w-0">
-            <legend className="mb-1 font-bold">
+      <div className="space-y-4">
+        <h2 className="sr-only">Ask the client</h2>
+        <div role="group" aria-label="How to send" className="flex gap-2.5">
+          {TABS.map((name) => (
+            <Button key={name} look={tab === name ? "primary" : "outline"} aria-pressed={tab === name} onClick={() => setTab(name)}>
+              {name}
+            </Button>
+          ))}
+        </div>
+        <details className="card group">
+          <summary className="flex min-h-11 list-none items-center justify-between gap-4 font-bold">
+            <span>
               Questions&ensp;{inMessage} of {all.length}
-            </legend>
+            </span>
+            <span className="t-label flex items-center gap-2">
+              <span className="max-sm:hidden">Choose</span>
+              <Icon name="plus" className="size-4 group-open:hidden" />
+              <Icon name="minus" className="hidden size-4 group-open:block" />
+            </span>
+          </summary>
+          <fieldset className="mt-2 min-w-0 border-t border-line pt-2">
+            <legend className="sr-only">Questions in the message</legend>
             {all.map((q) => (
               <Checkbox key={q.id} checked={!outgoing.off.includes(q.id)} onChange={() => toggle(q.id)}>
                 {q.name}
               </Checkbox>
             ))}
-            {outgoing.edited && (
-              <Button look="outline" className="mt-3" onClick={() => setReplacing(outgoing.off)}>
+          </fieldset>
+        </details>
+        <div className="card">
+          {outgoing.edited ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="t-body-s">You changed the text yourself, so new answers and questions are not added to it.</p>
+              <Button look="outline" onClick={() => setReplacing(outgoing.off)}>
                 Write the message again
               </Button>
-            )}
-          </fieldset>
+            </div>
+          ) : (
+            <Field
+              as="textarea"
+              label="Your own message"
+              placeholder="Can we talk on Friday at 5?"
+              hint="Anything you want to add. It goes after the questions in the email, WhatsApp and PDF."
+              value={outgoing.note ?? ""}
+              onChange={(e) => setOutgoing({ note: e.target.value })}
+            />
+          )}
         </div>
 
         <div className="card min-w-0">

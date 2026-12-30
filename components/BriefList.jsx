@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { statusLine } from "@/lib/details";
+import { allItems } from "@/lib/presets";
 import { deleteBrief, updateBrief, useBriefs, useSavingBlocked } from "@/lib/store";
 import EditableText from "./brief/EditableText";
 import Button, { IconButton } from "./ui/Button";
@@ -28,7 +29,7 @@ export default function BriefList() {
       {blocked && <p className="mb-6 bg-check-bg px-4 py-3 font-bold text-check">These briefs will be lost when you close the page.</p>}
       <ul className="space-y-6">
         {briefs.map((b) => {
-          const status = statusLine(b.items);
+          const status = statusLine(allItems(b));
           return (
             <li key={b.id} className="card flex flex-wrap items-center gap-x-6 gap-y-4">
               <div className="min-w-0 flex-1 basis-72">

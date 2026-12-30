@@ -1,4 +1,4 @@
-import { detailOf } from "@/lib/details";
+import { isMust } from "@/lib/details";
 
 // The shape says the same as the colour, so nobody has to rely on the colour.
 const LOOK = {
@@ -17,7 +17,4 @@ export default function Tag({ look, className = "", children, ...props }) {
 }
 
 // Green when it is clear, red when it must be asked, yellow when it is good to know.
-export const toneOf = ({ key, state }) => (state === "confirmed" ? "ok" : detailOf(key).must ? "must" : "check");
-
-const NAME = { ok: "Confirmed", must: "Must ask", check: "Good to know" };
-export const ItemTag = ({ item }) => <Tag look={toneOf(item)}>{NAME[toneOf(item)]}</Tag>;
+export const toneOf = (item) => (item.state === "confirmed" ? "ok" : isMust(item) ? "must" : "check");

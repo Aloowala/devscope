@@ -1,5 +1,5 @@
-import SendPage from "@/components/send/SendPage";
+import BriefPage from "@/components/brief/BriefPage";
 
 export default function Page() {
-  return <SendPage />;
+  return <BriefPage />;
 }

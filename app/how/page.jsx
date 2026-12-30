@@ -6,8 +6,8 @@ export const metadata = { title: "How it works" };
 
 const STEPS = [
   ["Drop it in", "Paste the message your client sent, as it is. Short, messy or mixed languages are fine."],
-  ["Check the brief", "You see what is clear, what is missing and what can mean two things. Add answers you already have."],
-  ["Ask the client", "Send the finished questions from your own Gmail, copy them for WhatsApp, or save a PDF. You press Send. We never send anything."],
+  ["Check the brief", "You see what is clear and what to ask. The kind of project, like an online shop, adds its own questions. Add answers you already have."],
+  ["Ask the client", "Add your own message, then send the questions from your own Gmail, copy them for WhatsApp, or save a PDF. You press Send. We never send anything."],
 ];
 
 const TAGS = [

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { buildEmail, buildWhatsApp, gmailLink, mailtoLink, questionsFor } from "@/lib/message";
+import { buildEmail, buildWhatsApp, gmailLink, questionsFor } from "@/lib/message";
 import { setSender, updateBrief, useSender } from "@/lib/store";
 import Button from "../ui/Button";
 import Checkbox from "../ui/Checkbox";
@@ -113,7 +113,7 @@ export default function Send({ brief }) {
                   autoComplete="email"
                   value={sender}
                   onChange={(e) => setSender(e.target.value)}
-                  hint="Gmail opens with this account. Leave it empty to use your main one."
+                  hint="Google checks this account. If you are not signed in to it, you sign in first."
                   error={isBad(from) ? "Check your email address." : null}
                 />
                 <Field
@@ -140,12 +140,9 @@ export default function Send({ brief }) {
                 <Button arrow {...(badEmail ? { disabled: true } : { href: gmailLink(email), ...NEW_TAB })}>
                   Open in Gmail
                 </Button>
-                <Button look="outline" {...(badEmail ? { disabled: true } : { href: mailtoLink(email) })}>
-                  Open in my email app
-                </Button>
                 <CopyButton text={body}>Copy text</CopyButton>
               </div>
-              <p className="t-body-s mt-4 text-muted">The email goes from your account to your client. You press Send. We never ask for a password.</p>
+              <p className="t-body-s mt-4 text-muted">Before you press Send, check the From address in Gmail. You sign in on Google’s page, and we never see your password.</p>
             </>
           )}
           {tab === "WhatsApp" && (

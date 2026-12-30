@@ -6,18 +6,31 @@ Paste a client's message about a website. DevScope shows what is confirmed, what
 
 No quote, no Confirmed. The AI only reads. Code in `lib/checks.js` then checks that every quote is really in the message, that no date, number or name was added, and that the sentence does not say "not". Code, not the AI, decides what is missing. The one exception is an answer you type yourself, which is marked "Added by you".
 
-## Run it
+## How to run it
 
-Needs Node 22 or newer and at least one key: [Google AI Studio](https://aistudio.google.com), [xKiro](https://docs.xkiro.com) or [Inferaft](https://inferaft.com). More keys make it faster and safer when one is busy.
+You need [Node.js](https://nodejs.org) 22 or newer.
 
-```bash
-npm install
-cp .env.example .env.local   # then put your keys in this file
-npm run dev
-npm test
-```
+**Use your own API key.** This repo holds no keys. One key is enough, and more keys make it faster and safer when one service is busy:
 
-On Vercel, add `GOOGLE_API_KEY`, `XKIRO_API_KEY` and `INFERAFT_API_KEY` in the project settings. Never write a key in this file.
+| Name in `.env.local` | Where to get it |
+|---|---|
+| `GOOGLE_API_KEY` | [Google AI Studio](https://aistudio.google.com) |
+| `XKIRO_API_KEY` | [xKiro](https://docs.xkiro.com) |
+| `INFERAFT_API_KEY` | [Inferaft](https://inferaft.com) |
+
+1. Download the project (green **Code** button, or `git clone`) and open a terminal in its folder.
+2. Install it: `npm install`
+3. Make your key file: `cp .env.example .env.local`
+4. Open `.env.local` and write your own key after the `=`, for example `GOOGLE_API_KEY=your-own-key`
+5. Start it: `npm run dev`, then open http://localhost:3000
+
+Without a key the site still runs, but it gives only a "Basic reading" from plain word lists.
+
+Tests: `npm test`. `.env.local` is ignored by git. Never write a key in any other file.
+
+## Put it online with Vercel
+
+Import the repo on [vercel.com/new](https://vercel.com/new), add your own keys under **Environment Variables**, and press **Deploy**. No other setting is needed.
 
 ## How a message is read
 

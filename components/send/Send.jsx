@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { buildEmail, buildWhatsApp, gmailLink, questionsFor } from "@/lib/message";
+import { buildEmail, buildWhatsApp, gmailLink, isPhone, mailLink, questionsFor } from "@/lib/message";
 import { setSender, updateBrief, useSender } from "@/lib/store";
 import Button from "../ui/Button";
 import Checkbox from "../ui/Checkbox";
@@ -33,7 +33,9 @@ export default function Send({ brief }) {
   };
 
   const to = outgoing.to.trim();
-  const from = sender.trim();
+  // BriefGate shows this page only in the browser, so `navigator` is always here.
+  const phone = isPhone(navigator.userAgent);
+  const from = phone ? "" : sender.trim(); // a mail app picks its own account
   const same = from !== "" && from.toLowerCase() === to.toLowerCase();
   const badEmail = isBad(from) || isBad(to) || same;
   const email = { from, to, subject, body };
@@ -106,16 +108,18 @@ export default function Send({ brief }) {
           {tab === "Email" && (
             <>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field
-                  type="email"
-                  label="From: you"
-                  placeholder="you@gmail.com"
-                  autoComplete="email"
-                  value={sender}
-                  onChange={(e) => setSender(e.target.value)}
-                  hint="Google checks this account. If you are not signed in to it, you sign in first."
-                  error={isBad(from) ? "Check your email address." : null}
-                />
+                {!phone && (
+                  <Field
+                    type="email"
+                    label="From: you"
+                    placeholder="you@gmail.com"
+                    autoComplete="email"
+                    value={sender}
+                    onChange={(e) => setSender(e.target.value)}
+                    hint="Google checks this account. If you are not signed in to it, you sign in first."
+                    error={isBad(from) ? "Check your email address." : null}
+                  />
+                )}
                 <Field
                   type="email"
                   label="To: your client"
@@ -137,12 +141,16 @@ export default function Send({ brief }) {
               </label>
               {message}
               <div className="flex flex-wrap gap-2.5 max-sm:flex-col">
-                <Button arrow {...(badEmail ? { disabled: true } : { href: gmailLink(email), ...NEW_TAB })}>
-                  Open in Gmail
+                <Button arrow {...(badEmail ? { disabled: true } : phone ? { href: mailLink(email) } : { href: gmailLink(email), ...NEW_TAB })}>
+                  {phone ? "Open in mail app" : "Open in Gmail"}
                 </Button>
                 <CopyButton text={body}>Copy text</CopyButton>
               </div>
-              <p className="t-body-s mt-4 text-muted">Before you press Send, check the From address in Gmail. You sign in on Google’s page, and we never see your password.</p>
+              <p className="t-body-s mt-4 text-muted">
+                {phone
+                  ? "Your mail app opens with the message ready. Check the From address, then press Send. If nothing opens, copy the text."
+                  : "Before you press Send, check the From address in Gmail. You sign in on Google’s page, and we never see your password."}
+              </p>
             </>
           )}
           {tab === "WhatsApp" && (
